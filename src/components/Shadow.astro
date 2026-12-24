@@ -1,0 +1,85 @@
+<section class="demo">
+  <canvas
+    id="shadow"
+    width="1100"
+    height="500"
+    aria-label="剖面图，面积光源左右边缘的光线经过遮挡板，在地面围出半影"
+  ></canvas>
+  <label for="distance">
+    遮挡板离光源的距离 <output id="distanceVal"></output>
+  </label>
+  <input id="distance" type="range" min="3" max="7.9" step=".1" value="4" />
+  <label for="radius">
+    光源半径 <output id="radiusVal"></output>
+  </label>
+  <input id="radius" type="range" min="0" max="110" step="5" value="60" />
+  <p id="width" aria-live="polite"></p>
+</section>
+<h2>接触处的阴影为什么更锐利？</h2>
+<p>
+  光源离地面 8
+  米。把遮挡板移向地面，两条从光源边缘出发、掠过板边的光线会在地面上逐渐靠拢。它们之间的区域只能看到部分光源，这就是半影。
+</p>
+<p>
+  在三者平行的剖面里，半影宽度等于光源直径乘以板到地面的距离，再除以板到光源的距离。PCSS
+  用采样得到的平均遮挡深度近似板的位置，进而估计阴影过滤范围。这里展示的是几何原理。
+</p>
+<script>
+  function shadowExperiment() {
+    const canvas = document.querySelector<HTMLCanvasElement>('#shadow');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d')!;
+    const distance = document.querySelector<HTMLInputElement>('#distance')!;
+    const radius = document.querySelector<HTMLInputElement>('#radius')!;
+    function update() {
+      const d = distance.valueAsNumber,
+        r = radius.valueAsNumber / 100,
+        width = (2 * r * (8 - d)) / d;
+      document.querySelector('#distanceVal')!.textContent = d.toFixed(1) + ' m';
+      document.querySelector('#radiusVal')!.textContent = radius.value + ' cm';
+      document.querySelector('#width')!.textContent = '地面半影宽度约 ' + width.toFixed(3) + ' m';
+      const x = 550,
+        y = 54,
+        base = 416,
+        mid = y + ((base - y) * d) / 8,
+        w = width * 90;
+      ctx.fillStyle = '#222033';
+      ctx.fillRect(0, 0, 1100, 500);
+      ctx.fillStyle = '#ffdfb91a';
+      ctx.beginPath();
+      ctx.moveTo(x - r * 180, y);
+      ctx.lineTo(0, base);
+      ctx.lineTo(x + w, base);
+      ctx.lineTo(x, mid);
+      ctx.lineTo(x + r * 180, y);
+      ctx.fill();
+      const grad = ctx.createLinearGradient(x - w, 0, x + w + 0.01, 0);
+      grad.addColorStop(0, '#ffdea2');
+      grad.addColorStop(1, '#514e80');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, base, 1100, 84);
+      ctx.strokeStyle = '#ffda97';
+      ctx.lineWidth = 3;
+      for (const sign of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x + sign * r * 180, y);
+        ctx.lineTo(x - sign * w, base);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#ffe2a0';
+      ctx.fillRect(x - r * 180 - 4, y - 8, 8 + r * 360, 16);
+      ctx.fillStyle = '#b5a1ff';
+      ctx.fillRect(x, mid - 8, 550, 14);
+      ctx.font = '28px sans-serif';
+      ctx.fillStyle = '#fff';
+      ctx.fillText('光源', 140, 65);
+      ctx.fillText('遮挡板', 890, mid - 24);
+      ctx.fillText('本影', 910, 470);
+      ctx.fillStyle = '#352548';
+      ctx.fillText('亮部', 105, 470);
+    }
+    distance.oninput = radius.oninput = update;
+    update();
+  }
+  shadowExperiment();
+</script>

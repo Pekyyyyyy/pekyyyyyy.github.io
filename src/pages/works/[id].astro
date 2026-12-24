@@ -1,0 +1,173 @@
+---
+import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Shadow from '../../components/Shadow.astro';
+import Texture from '../../components/Texture.astro';
+import { projects, reel } from '../../projects';
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { id: p.id }, props: { project: p } }));
+}
+const p = Astro.props.project;
+---
+
+<Layout title={p.title + ' · Peky'} description={p.summary}>
+  <article>
+    <a class="textlink" href="/#works">
+      <Icon name="left" />
+      全部作品
+    </a>
+    <div class="eyebrow">{p.tools}</div>
+    <h1>{p.title}</h1>
+    <p class="lead">{p.summary}</p>
+    {p.id === 'pcss' ? (
+      <Shadow />
+    ) : p.id === 'bc1' ? (
+      <Texture />
+    ) : (
+      <section>
+        <a class="poster" target="_blank" rel="noopener" href={reel}>
+          <img src="/toon.webp" alt="UE5 卡通渲染中的面部光影" />
+          <span class="btn primary">
+            <Icon name="play" />
+            在哔哩哔哩观看 · 03:52
+          </span>
+        </a>
+        <h2>镜头索引</h2>
+        {[
+          ['00:25', 25, '背面描边', '沿着头发和下颌线，看描边宽度怎样变化。'],
+          ['01:05', 65, '风格化 Lumen', '观察间接光如何改变角色的暗部颜色。'],
+          ['02:40', 160, '刘海高光与眉眼', '留意头发高光和眼睛的层次。'],
+          ['03:00', 180, '屏幕空间发影', '从诊断画面看发束怎样在脸上投影。'],
+          ['03:25', 205, '面部 SDF', '对照光线方向，观察鼻影和脸颊的明暗交界。'],
+        ].map(([time, t, item, desc]) => (
+          <a class="row" href={reel + '?t=' + t} target="_blank" rel="noopener">
+            <time>{time}</time>
+            <strong>{item}</strong>
+            <span>{desc}</span>
+            <Icon name="external" />
+          </a>
+        ))}
+        <p>角色资产与技术参考见原视频及简介。</p>
+      </section>
+    )}
+  </article>
+</Layout>
+<style is:global>
+  article {
+    width: min(100%, 880px);
+    margin: 34px auto 90px;
+  }
+  article .eyebrow {
+    margin-top: 58px;
+    font-size: 13px;
+  }
+  article h1 {
+    font-size: clamp(36px, 6vw, 70px);
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+    margin: 16px 0;
+  }
+  article h2 {
+    font-size: 24px;
+    margin: 36px 0 18px;
+  }
+  article p {
+    color: var(--muted);
+    margin: 22px 0;
+    line-height: 1.9;
+  }
+  article section {
+    margin-top: 36px;
+  }
+  .poster {
+    display: grid;
+    position: relative;
+    place-items: center;
+    aspect-ratio: 2/1;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #15131e;
+  }
+  .poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scale: 1.14;
+    opacity: 0.82;
+  }
+  .poster span {
+    position: absolute;
+    bottom: 8%;
+    min-height: 44px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 64px 1fr 2fr auto;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    align-items: center;
+    padding: 19px 0;
+  }
+  .row time,
+  output {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .row span {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .demo {
+    padding: clamp(16px, 4vw, 36px);
+    border-radius: 18px;
+    background: #16151e;
+    border: 1px solid var(--line);
+  }
+  .demo label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 22px;
+  }
+  .demo input {
+    accent-color: var(--accent);
+    width: 100%;
+    cursor: pointer;
+    min-height: 24px;
+    margin: 8px 0;
+  }
+  .demo canvas {
+    width: 100%;
+    display: block;
+    border-radius: 8px;
+  }
+  .demo p {
+    margin: 16px 0 0;
+    color: #dad7ed;
+    font-size: 14px;
+  }
+  @media (max-width: 680px) {
+    article {
+      margin-top: 12px;
+    }
+    article .eyebrow {
+      margin-top: 34px;
+    }
+    .poster {
+      aspect-ratio: 1.4;
+    }
+    .row {
+      grid-template-columns: 54px 1fr auto;
+      gap: 6px;
+    }
+    .row span {
+      grid-row: 2;
+      grid-column: 2/4;
+    }
+    .poster span {
+      font-size: 13px;
+      min-height: 36px;
+    }
+  }
+</style>

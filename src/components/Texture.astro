@@ -1,0 +1,102 @@
+<section class="demo">
+  <div class="blocks">
+    {['原始颜色', 'BC1 解码', '颜色误差'].map((title, i) => (
+      <div>
+        <canvas width="240" height="240" id={'block' + i} aria-label={title}></canvas>
+        {title}
+      </div>
+    ))}
+  </div>
+  <label for="amount">
+    黄色笔触强度 <output id="strength"></output>
+  </label>
+  <input id="amount" type="range" min="0" max="100" value="90" />
+  <label for="texel">
+    查看纹素 <output id="index"></output>
+  </label>
+  <input id="texel" type="range" min="0" max="15" value="5" />
+  <p id="result" aria-live="polite"></p>
+</section>
+<h2>为什么黄色会消失？</h2>
+<p>
+  BC1 的四颜色模式为整个块保存两个 RGB565 端点，另外两种颜色在端点之间插值得到。每个纹素只用 2
+  位索引选择其中一种颜色。一个块总共需要 64 位，也就是 8 字节。
+</p>
+<p>
+  实验固定两个端点，只为每个纹素选择最接近的调色板颜色。黄色离这条颜色线段很远，所以误差图上对应的格子更亮。真实编码器还可以调整端点，在笔触和背景之间分配误差。
+</p>
+<style>
+  .blocks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3%;
+    font-size: 14px;
+    text-align: center;
+    color: #ceccde;
+  }
+  .blocks canvas {
+    margin-bottom: 12px;
+  }
+</style>
+<script>
+  function textureExperiment() {
+    const amount = document.querySelector<HTMLInputElement>('#amount');
+    if (!amount) return;
+    const texel = document.querySelector<HTMLInputElement>('#texel')!;
+    function unpack(col: number) {
+      const r = col >> 11,
+        g = (col >> 5) & 63,
+        b = col & 31;
+      return [(r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)];
+    }
+    const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const A = unpack(0xfa89),
+      B = unpack(0x153c);
+    const palette = [A, B, mix(A, B, 1 / 3), mix(A, B, 2 / 3)];
+    const panes = [0, 1, 2].map((i) =>
+      document.querySelector<HTMLCanvasElement>('#block' + i)!.getContext('2d')!,
+    );
+    function update() {
+      const k = texel.valueAsNumber;
+      document.querySelector('#strength')!.textContent = amount!.value + '%';
+      document.querySelector('#index')!.textContent = k + ' / 15';
+      for (let i = 0; i < 16; i++) {
+        const x = i % 4,
+          y = i >> 2;
+        const source = mix(A, B, (x + y) / 6);
+        const raw = [5, 6, 9].includes(i)
+          ? mix(source, [255, 232, 12], amount!.valueAsNumber / 100)
+          : source;
+        const errors = palette.map((c) => Math.hypot(...c.map((v, j) => v - raw[j])));
+        const error = Math.min(...errors),
+          idx = errors.indexOf(error),
+          decoded = palette[idx];
+        const colors = [raw, decoded, [error, error, error]];
+        panes.forEach((ctx, j) => {
+          ctx.fillStyle = 'rgb(' + colors[j] + ')';
+          ctx.fillRect(x * 60, y * 60, 60, 60);
+          if (i === k) {
+            ctx.strokeStyle = '#121224';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(x * 60 + 4, y * 60 + 4, 52, 52);
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x * 60 + 4, y * 60 + 4, 52, 52);
+          }
+        });
+        if (i === k)
+          document.querySelector('#result')!.textContent =
+            'RGB (' +
+            raw.join(', ') +
+            ') → 索引 ' +
+            idx.toString(2).padStart(2, '0') +
+            ' → RGB (' +
+            decoded.join(', ') +
+            ')';
+      }
+    }
+    amount.oninput = texel.oninput = update;
+    update();
+  }
+  textureExperiment();
+</script>

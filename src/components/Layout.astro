@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '../styles/site.css';
+import Icon from './Icon.astro';
+import { github } from '../projects';
+const {
+  title = 'Peky · Technical Artist',
+  description = 'Peky 的技术美术作品集，收录 UE5 风格化角色渲染、实时阴影和纹理压缩实验。',
+} = Astro.props;
+const home = Astro.url.pathname === '/';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b10" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{title}</title>
+  </head>
+  <body id="top">
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/mark.svg" alt="" width="34" height="34" />
+          Peky
+        </a>
+        <nav aria-label="主要导航">
+          <a href="/#top" class:list={{ active: home }}>
+            首页
+          </a>
+          <a href="/#works" class:list={{ active: !home }}>
+            作品
+          </a>
+          <a href="/#about">关于</a>
+          <a class="github" href={github} target="_blank" rel="noopener">
+            GitHub <Icon name="external" size={15} />
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap">
+      <span>© {new Date().getFullYear()} Peky</span>
+      <a href="#top">
+        回到顶部 <Icon name="up" size={15} />
+      </a>
+    </footer>
+  </body>
+</html>

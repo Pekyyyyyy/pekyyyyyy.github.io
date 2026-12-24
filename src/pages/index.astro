@@ -1,0 +1,119 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { github, projects, reel } from '../projects';
+---
+
+<Layout>
+  <section class="hero" aria-label="个人介绍">
+    <div class="intro">
+      <div class="eyebrow">Technical Artist</div>
+      <h1>
+        Peky<span>.</span>
+      </h1>
+      <p>
+        技术美术，专注于风格化渲染与实时图形。
+        <br />用 Unreal Engine 和 Shader 探索游戏中的光与材质。
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#works">
+          查看作品 <Icon name="down" />
+        </a>
+        <a class="btn" href={reel} target="_blank" rel="noopener">
+          <Icon name="play" size={17} /> 观看演示
+        </a>
+      </div>
+    </div>
+    <div class="sculpt">
+      <div class="stage">
+        <img
+          id="still"
+          src="/knot0.webp"
+          alt="虹彩金属三叶结"
+          width="1326"
+          height="1215"
+          fetchpriority="high"
+        />
+        <canvas
+          id="knot"
+          aria-label="三叶结，拖动或按方向键旋转，Home 键重置"
+          tabindex="0"
+          width="1326"
+          height="1215"
+          hidden
+        ></canvas>
+      </div>
+      <div class="materials">
+        <span id="hint" hidden>
+          <Icon name="drag" size={17} />
+          拖动旋转
+        </span>
+        <div role="group" aria-label="切换材质">
+          {['虹彩紫', '琥珀金', '极光绿'].map((label, i) => (
+            <button
+              type="button"
+              data-finish={i}
+              aria-label={label}
+              title={label}
+              aria-pressed={i === 0}
+            ></button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="works">
+    <div class="heading">
+      <h2>
+        精选作品 <small>Selected Works</small>
+      </h2>
+      <div class="filters" role="group" aria-label="作品分类">
+        {['全部', ...new Set(projects.map((p) => p.kind))].map((filter, i) => (
+          <button type="button" aria-pressed={i === 0} data-filter={filter}>
+            {filter}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="grid">
+      {projects.map((p) => (
+        <a href={'/works/' + p.id + '/'} class="card" data-kind={p.kind}>
+          <div class="cover">
+            <img src={'/' + p.id + '.webp'} alt="" width="500" height="320" />
+          </div>
+          <h3>
+            {p.title}
+            <Icon name="external" size={20} />
+          </h3>
+          <p>{p.tools}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section id="about">
+    <h2>
+      关于我 <small>About</small>
+    </h2>
+    <div>
+      <p>
+        我是
+        Peky，关注游戏里的风格化角色渲染。做角色光照时，我会反复看两个瞬间：转头时鼻影怎样移动，走进阴影时眼睛是否依然清晰。
+      </p>
+      <p>这里也收录了我用来理解阴影与纹理采样的小实验。试着移动滑块，就能看到参数对画面的影响。</p>
+      <a class="textlink" href={github} target="_blank" rel="noopener">
+        GitHub · Pekyyyyyy <Icon name="external" />
+      </a>
+    </div>
+  </section>
+</Layout>
+<script>
+  import '../knot';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  for (const btn of buttons)
+    btn.onclick = () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      document.querySelectorAll<HTMLElement>('[data-kind]').forEach((el) => {
+        el.hidden = btn.dataset.filter !== '全部' && btn.dataset.filter !== el.dataset.kind;
+      });
+    };
+</script>
