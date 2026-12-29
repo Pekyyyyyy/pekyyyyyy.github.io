@@ -1,0 +1,182 @@
+---
+import { groups } from '../projects';
+import Icon from './Icon.astro';
+import Performance from './Performance.astro';
+import '../styles/showcase.css';
+const sections = [...groups, { id: 'performance', title: '性能分析' }];
+---
+
+<section id="works" aria-labelledby="work-title">
+  <div class="work-head">
+    <h2 id="work-title">
+      角色渲染专项 <small>Character Rendering</small>
+    </h2>
+    <span>Unreal Engine 5 · HLSL · RenderDoc</span>
+  </div>
+  <div class="chapters" aria-label="角色渲染章节">
+    {sections.map(({ id, title }) => (
+      <a href={'#' + id} id={'link-' + id} data-tab={id}>
+        {id === 'performance' && <Icon name="chart" size={16} />}
+        {title}
+      </a>
+    ))}
+  </div>
+  {groups.map((group) => (
+    <section class="chapter" id={group.id} aria-labelledby={'link-' + group.id}>
+      <h3 class="fallback">{group.title}</h3>
+      <table class="effects">
+        <caption class="sr">{group.title}效果对比</caption>
+        <thead class="sr">
+          <tr>
+            <th scope="col">效果及实现</th>
+            <th scope="col">左图</th>
+            <th scope="col">右图</th>
+          </tr>
+        </thead>
+        <tbody>
+          {group.items.map(({ title, text, images, labels = ['关闭', '开启'], angles, initial, eid }, n) => {
+            const key = images[0][0];
+            const file = angles ? key + '-' + initial : key;
+            return (
+              <tr
+                id={eid ? 'pass-' + eid : undefined}
+                data-effect
+                data-key={key}
+                data-angles={angles?.join(',')}
+                data-pipeline={eid ? 'true' : undefined}
+                tabindex={eid ? -1 : undefined}
+              >
+                <th scope="row">
+                  <span class="serial">{eid ? 'EID ' + eid : String(n + 1).padStart(2, '0')}</span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  {images.length > 1 && (
+                    <div class="switch variants interactive" role="group" aria-label={title + '分项'}>
+                      {images.map(([id, name], j) => (
+                        <button type="button" data-variant={id} aria-pressed={j === 0}>
+                          {name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {angles && initial !== undefined && (
+                    <label class="light interactive">
+                      <span>
+                        主光方向 <output>{angles[initial]}°</output>
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max={angles.length - 1}
+                        value={initial}
+                        step="1"
+                        aria-label={title + '主光方向'}
+                        aria-valuetext={angles[initial] + '°'}
+                      />
+                    </label>
+                  )}
+                  <div class="inspect interactive">
+                    <button type="button" data-open="split" aria-label={'放大滑动对比' + title}>
+                      <Icon name="compare" size={16} />
+                      滑动对比
+                    </button>
+                    {!eid && (
+                      <button
+                        type="button"
+                        data-open="difference"
+                        aria-label={'查看' + title + '的八倍绝对差异'}
+                      >
+                        差异 ×8
+                      </button>
+                    )}
+                  </div>
+                </th>
+                {labels.map((label, side) => (
+                  <td>
+                    <button
+                      type="button"
+                      class="picture"
+                      data-open="split"
+                      aria-label={title + '，' + label + '，放大对比'}
+                    >
+                      <span class="photo">
+                        <img
+                          src={'/character/' + file + '.webp'}
+                          width={eid ? 1920 : 2880}
+                          height="640"
+                          loading="lazy"
+                          decoding="async"
+                          alt={title + ' · ' + label}
+                        />
+                        <span class="magnify">
+                          <Icon name="expand" size={18} />
+                        </span>
+                      </span>
+                      <span class="caption">
+                        <span aria-hidden="true">{side === 0 ? 'A' : 'B'}</span>
+                        {label}
+                      </span>
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  ))}
+  <section class="chapter" id="performance" aria-labelledby="link-performance">
+    <Performance />
+  </section>
+  <div class="work-end">
+    <p>
+      《明日方舟：终末地》李织烟 · 模型作者 茶叶味香皂
+      <br />
+      仅用于个人非商业展示与交流。
+    </p>
+    <a href="#works" class="back-index">
+      返回目录 <Icon name="up" size={14} />
+    </a>
+  </div>
+</section>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head">
+    <h3 id="viewer-title"></h3>
+    <button type="button" class="close" aria-label="关闭对比">
+      <Icon name="close" size={24} />
+    </button>
+  </div>
+  <div class="loupe" data-mode="split">
+    <img class="under" alt="" />
+    <img class="over" alt="" />
+    <span class="divider" aria-hidden="true">
+      <i>
+        <Icon name="compare" size={21} />
+      </i>
+    </span>
+    <input type="range" aria-label="左右对比分界" min="0" max="100" value="50" />
+  </div>
+  <div class="viewer-controls">
+    <div class="switch modes" role="group" aria-label="展示方式">
+      <button type="button" data-mode="a"></button>
+      <button type="button" data-mode="split">
+        滑动对比
+      </button>
+      <button type="button" data-mode="b"></button>
+      <button type="button" data-mode="difference" title="逐通道计算两图绝对差值并放大八倍">
+        差异 ×8
+      </button>
+    </div>
+    <label class="light">
+      <span>
+        主光方向 <output></output>
+      </span>
+      <input type="range" min="0" max="8" step="1" aria-label="放大图主光方向" />
+    </label>
+  </div>
+</dialog>
+<script>
+  import '../showcase';
+</script>
