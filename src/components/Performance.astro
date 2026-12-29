@@ -1,185 +1,123 @@
 ---
-import { draws, passes, profiles, passIds } from '../profile';
+import { draws, passes, shots, passIds } from '../profile';
 import csv from '../data/gpu.csv?url';
 import Icon from './Icon.astro';
 
-const limit =
-  Math.ceil(
-    Math.max(...profiles.flatMap((p) => p.shots.flatMap((shot) => shot.stats.flatMap((s) => s.times)))) * 100,
-  ) / 100;
-const body = draws.reduce((n, d) => n + d.body, 0);
-const ink = draws.reduce((n, d) => n + d.outline, 0);
+const limit = Math.ceil(Math.max(...shots.flatMap((shot) => shot.stats.flatMap((s) => s.times))) * 100) / 100;
+const total = draws.reduce((sum, draw) => sum + draw.count, 0);
 ---
 
 <div class="profile">
   <div class="profile-head">
     <div>
-      <h3>角色通道 GPU 耗时</h3>
+      <h3>角色渲染 GPU 耗时</h3>
       <p class="meta">
-        UE GPU Profiler · RX 9070 XT · D3D12<span>1928 × 565 · 每组 {profiles[0].shots[0].count} 帧</span>
+        UE GPU Profiler · RX 9070 XT · D3D12<span>1928 × 565 · 每组 {shots[0].count} 帧</span>
       </p>
     </div>
-    <div class="profile-options">
-      <fieldset class="switch">
-        <legend class="sr">李织烟描边</legend>
-        <label>
-          <input type="radio" name="outline" value="on" checked />
-          开启描边
-        </label>
-        <label>
-          <input type="radio" name="outline" value="off" />
-          关闭描边
-        </label>
-      </fieldset>
-      <fieldset class="switch">
-        <legend class="sr">GPU 耗时分位数</legend>
-        <label>
-          <input type="radio" name="metric" value="median" checked />
-          中位数
-        </label>
-        <label>
-          <input type="radio" name="metric" value="p90" />
-          P90
-        </label>
-      </fieldset>
-    </div>
+    <fieldset class="switch">
+      <legend class="sr">GPU 耗时分位数</legend>
+      <label>
+        <input type="radio" name="metric" value="median" checked />
+        中位数
+      </label>
+      <label>
+        <input type="radio" name="metric" value="p90" />
+        P90
+      </label>
+    </fieldset>
   </div>
 
-  {profiles.map(({ outline, shots }) => (
-    <div data-outline={outline}>
-      <div class="metrics">
-        {shots.map((shot, i) => (
-          <div class:list={['summary', { pair: i === 1 }]}>
-            <span class="dot"></span>
-            {shot.name}
-            <div class="time">
-              {shot.stats.map((stat) => (
-                <strong>{stat.total.toFixed(3)}</strong>
-              ))}
-              <span>ms</span>
-            </div>
-            <span class="share">
-              占场景 GPU 耗时{' '}
-              {shot.stats.map((stat) => (
-                <span>{stat.share.toFixed(1)}%</span>
-              ))}
-            </span>
-          </div>
-        ))}
-      </div>
-      <p class="finding">
-        {outline === 'on'
-          ? '近景下，前向着色与角色阴影图的耗时中位数接近。双人同屏时，前向着色与轮廓耗时最高。'
-          : '只关闭李织烟的描边。场景中另一名角色保留描边，覆盖通道仍在执行。'}
-      </p>
-      <table class="timings">
-        <caption class="sr">两种机位下各角色通道的 GPU 耗时，单位为毫秒</caption>
-        <thead>
-          <tr>
-            <th scope="col">渲染通道</th>
-            {shots.map((shot, i) => (
-              <th scope="col" class:list={[{ pair: i === 1 }]}>
-                <span class="dot"></span>
-                {shot.name} <span class="unit">/ ms</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {passes.map((pass, index) => (
-            <tr>
-              <th scope="row">
-                {passIds[pass] ? (
-                  <a href={'#pass-' + passIds[pass]} title={'查看渲染管线 EID ' + passIds[pass]}>
-                    {pass} <Icon name="external" size={13} />
-                  </a>
-                ) : (
-                  pass
-                )}
-              </th>
-              {shots.map((shot, i) => (
-                <td class:list={[{ pair: i === 1 }]}>
-                  {shot.stats.map((stat) => (
-                    <span class="measure">
-                      <span class="track" aria-hidden="true">
-                        <i style={{ width: (100 * stat.times[index]) / limit + '%' }}></i>
-                      </span>
-                      {stat.times[index].toFixed(3)}
-                    </span>
-                  ))}
-                </td>
-              ))}
-            </tr>
+  <div class="metrics">
+    {shots.map((shot, i) => (
+      <div class:list={['summary', { pair: i === 1 }]}>
+        <span class="dot"></span>
+        {shot.name}
+        <div class="time">
+          {shot.stats.map((stat) => (
+            <strong>{stat.total.toFixed(3)}</strong>
           ))}
-        </tbody>
-      </table>
-    </div>
-  ))}
+          <span>ms</span>
+        </div>
+        <span class="share">
+          占场景 GPU 耗时{' '}
+          {shot.stats.map((stat) => (
+            <span>{stat.share.toFixed(1)}%</span>
+          ))}
+        </span>
+      </div>
+    ))}
+  </div>
+  <table class="timings">
+    <caption class="sr">两种机位下各角色通道的 GPU 耗时，单位为毫秒</caption>
+    <thead>
+      <tr>
+        <th scope="col">渲染通道</th>
+        {shots.map((shot, i) => (
+          <th scope="col" class:list={[{ pair: i === 1 }]}>
+            <span class="dot"></span>
+            {shot.name} <span class="unit">/ ms</span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {passes.map((pass, index) => (
+        <tr>
+          <th scope="row">
+            {passIds[pass] ? (
+              <a href={'#pass-' + passIds[pass]} title={'查看渲染管线 EID ' + passIds[pass]}>
+                {pass} <Icon name="external" size={13} />
+              </a>
+            ) : (
+              pass
+            )}
+          </th>
+          {shots.map((shot, i) => (
+            <td class:list={[{ pair: i === 1 }]}>
+              {shot.stats.map((stat) => (
+                <span class="measure">
+                  <span class="track" aria-hidden="true">
+                    <i style={{ width: (100 * stat.times[index]) / limit + '%' }}></i>
+                  </span>
+                  {stat.times[index].toFixed(3)}
+                </span>
+              ))}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
   <div class="method">
-    <p>每帧合计整个视图的角色通道耗时，再取分位数。未计入共享的基础通道、场景光照和后处理。</p>
+    <p>仅统计角色专用通道，不含场景光照和后处理。</p>
     <a href={csv} download="gpu-samples.csv">
       计时数据 CSV <Icon name="down" size={15} />
     </a>
   </div>
 
-  <section class="batching">
-    <h3>描边绘制次数</h3>
-    <p>
-      脸部、身体和 6 个衣装分段各提交一次绘制。即使共用一个材质实例，8
-      个分段的索引范围仍然不同，无法合为一次实例化绘制。
-    </p>
-    <table>
-      <caption class="sr">固定双人机位，只改变李织烟的描边，表中为整个视图的绘制次数</caption>
-      <thead>
-        <tr>
-          <th scope="col">双人同屏</th>
-          <th scope="col">描边覆盖</th>
-          <th scope="col">角色投影</th>
-          <th scope="col">前向着色</th>
-        </tr>
-      </thead>
-      <tbody>
-        {[
-          ['关闭描边', 23],
-          ['共用 1 个实例', 31],
-          ['分用 8 个实例', 31],
-        ].map(([label, count]) => (
-          <tr>
-            <th scope="row">{label}</th>
-            <td>{count}</td>
-            <td>{count}</td>
-            <td>{count}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </section>
   <details class="draws">
     <summary>
-      <span>RenderDoc · 李织烟</span>
+      <span>李织烟 · 绘制统计</span>
       <span>
-        {body + ink} 次绘制 <b aria-hidden="true"></b>
+        合批后折算 {total} 次 <b aria-hidden="true"></b>
       </span>
     </summary>
-    <p>
-      只统计渲染管线抓帧里李织烟的四个通道。主体共 {body} 次，描边在三个通道各增加 8 次，共 {ink} 次。
-    </p>
+    <p>优化合批函数后，每个通道一次提交 8 个描边分段。</p>
     <table>
       <thead>
         <tr>
           <th scope="col">渲染通道</th>
-          <th scope="col">EID</th>
-          <th scope="col">主体</th>
-          <th scope="col">描边</th>
+          <th scope="col">参考 EID</th>
+          <th scope="col">绘制次数</th>
         </tr>
       </thead>
       <tbody>
-        {draws.map((draw) => (
+        {draws.map(({ name, eid, count }) => (
           <tr>
-            <th scope="row">{draw.name}</th>
-            <td>{draw.eid}</td>
-            <td>{draw.body}</td>
-            <td>{draw.outline}</td>
+            <th scope="row">{name}</th>
+            <td>{eid}</td>
+            <td>{count}</td>
           </tr>
         ))}
       </tbody>

@@ -32,38 +32,34 @@ function percentile(values: number[], p: number) {
 }
 
 export const passes = Object.keys(frames[0].timings);
-function summarize(outline: string) {
-  return [
-    { key: 'close', name: '李织烟近景' },
-    { key: 'pair', name: '双人同屏' },
-  ].map(({ key, name }) => {
-    const rows = frames.filter((x) => x.shot === key && x.outline === outline);
-    if (rows.length !== 140) throw new Error('GPU 计时样本数量不符');
-    return {
-      key,
-      name,
-      count: rows.length,
-      stats: [0.5, 0.9].map((p) => ({
-        share: percentile(
-          rows.map((x) => x.share),
+export const shots = [
+  { key: 'close', name: '李织烟近景' },
+  { key: 'pair', name: '双人同屏' },
+].map(({ key, name }) => {
+  const rows = frames.filter((x) => x.shot === key && x.outline === 'on');
+  if (rows.length !== 140) throw new Error('GPU 计时样本数量不符');
+  return {
+    key,
+    name,
+    count: rows.length,
+    stats: [0.5, 0.9].map((p) => ({
+      share: percentile(
+        rows.map((x) => x.share),
+        p,
+      ),
+      total: percentile(
+        rows.map((x) => x.total),
+        p,
+      ),
+      times: passes.map((label) =>
+        percentile(
+          rows.map((x) => x.timings[label]),
           p,
         ),
-        total: percentile(
-          rows.map((x) => x.total),
-          p,
-        ),
-        times: passes.map((label) =>
-          percentile(
-            rows.map((x) => x.timings[label]),
-            p,
-          ),
-        ),
-      })),
-    };
-  });
-}
-
-export const profiles = ['on', 'off'].map((outline) => ({ outline, shots: summarize(outline) }));
+      ),
+    })),
+  };
+});
 
 export const passIds: Record<string, number> = {
   角色阴影图: 3836,
@@ -74,9 +70,10 @@ export const passIds: Record<string, number> = {
   主光遮挡: 5023,
 };
 
+// 原始抓帧保留各分段的绘制数，合批后的次数按每个参与描边的通道提交一批折算。
 export const draws = [
   { name: '角色阴影图', eid: 3836, body: 14, outline: 0 },
   { name: '描边覆盖', eid: 4183, body: 14, outline: 8 },
   { name: '角色投影', eid: 5040, body: 14, outline: 8 },
   { name: '前向着色与轮廓', eid: 5660, body: 14, outline: 8 },
-];
+].map(({ name, eid, body, outline }) => ({ name, eid, count: body + (outline > 0 ? 1 : 0) }));
