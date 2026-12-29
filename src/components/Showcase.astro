@@ -2,9 +2,7 @@
 import { groups } from '../projects';
 import ImageCompare from './ImageCompare.astro';
 import Icon from './Icon.astro';
-import Performance from './Performance.astro';
 import '../styles/showcase.css';
-const sections = [...groups, { id: 'performance', title: '性能分析' }];
 ---
 
 <section id="works" aria-labelledby="work-title">
@@ -15,9 +13,8 @@ const sections = [...groups, { id: 'performance', title: '性能分析' }];
     <span>Unreal Engine 5 · HLSL · RenderDoc</span>
   </div>
   <div class="chapters" aria-label="角色渲染章节">
-    {sections.map(({ id, title }) => (
+    {groups.map(({ id, title }) => (
       <a href={'#' + id} id={'link-' + id} data-tab={id}>
-        {id === 'performance' && <Icon name="chart" size={16} />}
         {title}
       </a>
     ))}
@@ -97,9 +94,6 @@ const sections = [...groups, { id: 'performance', title: '性能分析' }];
       </table>
     </section>
   ))}
-  <section class="chapter" id="performance" aria-labelledby="link-performance">
-    <Performance />
-  </section>
   <div class="work-end">
     <p>
       《明日方舟：终末地》李织烟 · 模型作者 茶叶味香皂
