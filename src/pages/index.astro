@@ -1,81 +1,544 @@
----
-import Layout from '../components/Layout.astro';
-import Icon from '../components/Icon.astro';
-import Showcase from '../components/Showcase.astro';
-import { github } from '../projects';
----
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Peky · 技术美术作品集</title>
+<link rel="icon" href="data:,">
+<style is:inline>
+*{box-sizing:border-box}
+:root{font:16px/1.5 Arial,"Microsoft YaHei UI","Microsoft YaHei",sans-serif;--base:#111214;--text:#f4f3ee;--dim:#afb1b5;--edge:clamp(24px,4.2vw,108px);--gutter:clamp(12px,1.05vw,26px);--serif:"Times New Roman",Georgia,serif}
+[hidden]{display:none!important}
+body,h1,h2,figure,ul{margin:0}
+body{color:var(--text);background:var(--base);-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+a,button,summary{color:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{padding:0;background:transparent;border:none;font:inherit}
+:focus-visible{outline:2px solid #9fd7e9;outline-offset:3px}
+article:focus,h2:focus{outline:0}
+img{width:100%;height:auto;display:block;object-fit:cover}
+svg{display:block;width:1em;height:1em;flex-shrink:0}
+.wrap{width:calc(100% - 2 * var(--edge));max-width:1980px;margin-inline:auto}
+.cover{width:100%;height:min(38vw,52svh);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;color:#fffdf7}
+#keyArt,#keyArt:after{position:absolute;inset:0}
+#keyArt{z-index:-1;background:#121928}
+#keyArt img{height:100%;object-position:50% 68%}
+#keyArt:after{content:'';background:linear-gradient(180deg,#080a157a,transparent 22%,transparent 61%,#07081066),linear-gradient(45deg,#0507134a,transparent 42%);pointer-events:none}
+.head,.signature,.footing,.footing a,.footing button,.walltop{display:flex;align-items:center}
+.footing{justify-content:space-between}
+.head{padding-top:clamp(18px,min(2.4vw,3.5svh),50px);text-shadow:0 1px 5px #030615}
+.signature{gap:14px;font-size:clamp(14px,1.08vw,20px);letter-spacing:.21em}
+.signature svg{width:38px;height:38px}
+.opening{padding-bottom:clamp(18px,min(2.6vw,3.6svh),56px)}
+h1{font:normal clamp(58px,min(8.7vw,15svh),185px)/1 var(--serif);letter-spacing:-.055em;margin-left:-.035em}
+.footing{margin-top:clamp(14px,min(1.9vw,2.8svh),36px);font-size:14px;letter-spacing:.24em}
+.footing a{gap:14px;padding:4px}
+.footing a svg{width:16px;height:32px;transition:transform .3s}
+.footing a:hover svg{transform:translateY(4px)}
+.footing button{font-size:24px;padding:7px 0 7px 16px}
+.footing button:hover svg{transform:scale(1.12)}
 
-<Layout>
-  <section class="hero" aria-label="个人介绍">
-    <div class="intro">
-      <div class="eyebrow">Technical Artist</div>
-      <h1>
-        Peky<span>.</span>
-      </h1>
-      <p>
-        技术美术，专注于风格化渲染与实时图形。
-        <br />用 Unreal Engine 和 Shader 探索游戏中的光与材质。
-      </p>
-      <div class="actions">
-        <a class="btn primary" href="#works">
-          角色渲染专项 <Icon name="down" />
-        </a>
-      </div>
-    </div>
-    <div class="sculpt">
-      <div class="stage">
-        <img
-          id="still"
-          src="/knot0.webp"
-          alt="虹彩金属三叶结"
-          width="1326"
-          height="1215"
-          fetchpriority="high"
-        />
-        <canvas
-          id="knot"
-          aria-label="三叶结，拖动或按方向键旋转，Home 键重置"
-          tabindex="0"
-          width="1326"
-          height="1215"
-          hidden
-        ></canvas>
-      </div>
-      <div class="materials">
-        <span id="hint" hidden>
-          <Icon name="drag" size={17} />
-          拖动旋转
-        </span>
-        <div role="group" aria-label="切换材质">
-          {['虹彩紫', '琥珀金', '极光绿'].map((label, i) => (
-            <button
-              type="button"
-              data-finish={i}
-              aria-label={label}
-              title={label}
-              aria-pressed={i === 0}
-            ></button>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-  <Showcase />
-  <section id="about">
-    <h2>
-      关于我 <small>About</small>
-    </h2>
-    <div>
-      <p>
-        我是
-        Peky，关注游戏里的风格化角色渲染。做角色光照时，我会反复看两个瞬间：转头时鼻影怎样移动，走进阴影时眼睛是否依然清晰。
-      </p>
-      <a class="textlink" href={github} target="_blank" rel="noopener">
-        GitHub · Pekyyyyyy <Icon name="external" />
-      </a>
-    </div>
-  </section>
-</Layout>
-<script>
-  import '../knot';
+/* 标题与橱窗共用一屏，上下留白保持原有图幅。 */
+#works{
+ height:100vh;height:100dvh;max-width:min(1980px,195dvh);
+ --frame:clamp(24px,4dvh,43px);
+ padding-block:var(--frame) calc(var(--frame) + clamp(10px,2.5dvh,40px));
+ display:grid;grid-template-rows:auto minmax(0,1fr);
+}
+.walltop{padding:clamp(12px,3.1dvh,46px) 0 clamp(10px,2.35dvh,36px)}
+#wallTitle{font-size:clamp(20px,min(2.05vw,3.9dvh),44px)}
+h2{font-size:clamp(24px,2.05vw,46px);line-height:1.35;letter-spacing:.07em;font-weight:500}
+
+/* 左侧以角色为主图，右侧依次展示环境和交互。 */
+#tiles{
+ display:grid;min-width:0;min-height:0;gap:clamp(7px,min(.82vw,1.5dvh),19px);
+ grid-template-columns:31fr 25fr 44fr;
+ grid-template-rows:31fr 8fr 20fr;
+ grid-template-areas:"portrait portrait scene" "portrait portrait fx" "tools ai fx";
+}
+.tile{display:block;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:0;background:#171d23;--indent:clamp(15px,1.7vw,35px);--bottom:clamp(13px,1.48vw,33px)}
+.tile img{height:100%;position:absolute;inset:0;transition:transform .5s ease-out}
+.tile[href="#01"]{grid-area:portrait}
+.tile[href="#02"]{grid-area:scene}
+.tile[href="#03"]{grid-area:fx}
+.tile[href="#05"]{grid-area:tools}
+.tile[href="#06"]{grid-area:ai}
+.tile[href="#03"] img{object-position:52% 80%}
+.tile[href="#01"] img{object-position:50% 42%}
+.tile[href="#02"] img{object-position:43% 50%}
+.tile[href="#06"] img{object-position:50% 47%}
+.shade{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;gap:12px;line-height:1.25;letter-spacing:.075em;color:#fff;padding:0 var(--indent,4.3%) var(--bottom,3.7%);font-weight:500;text-shadow:0 1px 6px #0509148c;}
+.shade svg{width:.82em;height:.82em;margin-bottom:.17em;opacity:.82;transition:transform .25s,opacity .2s}
+.shade{white-space:nowrap;font-size:clamp(17px,1.54vw,32px);background:linear-gradient(0deg,#02050be0,#02050b8d 35%,#04070e2f 70%,transparent 100%) bottom/100% min(62%,clamp(97px,11.3vw,236px)) no-repeat}
+.tile[href="#01"] .shade{font-size:clamp(24px,2.18vw,46px);--indent:clamp(20px,2.1vw,48px);--bottom:clamp(16px,1.85vw,44px)}
+.tile[href="#02"] .shade{font-size:clamp(20px,1.86vw,38px)}
+.tile[href="#03"] .shade{font-size:clamp(18px,1.72vw,36px)}
+@media(hover:hover){
+ .tile:hover img{transform:scale(1.018)}
+ .tile:hover .shade svg{opacity:1;transform:translate(3px,-3px)}
+}
+#viewer{margin:auto;width:100%;height:100dvh;max-width:100%;max-height:100%;padding:0;border:0;background:#0a0b0d;color:white}
+#viewer img{height:100%;object-fit:contain}
+#viewer button{position:absolute;right:12px;top:12px;width:46px;height:46px;background:#090a0caa;font-size:30px}
+
+/* 侧栏和整卷正文始终各占一列，收起后仅给两个控制按钮留出宽度。 */
+#reader{
+ --rail:clamp(220px,16vw,310px);--top:clamp(22px,2.55vw,62px);--switch:40px;--control-gap:8px;
+ display:grid;grid-template-columns:var(--rail) minmax(0,1fr);align-items:start;
+ gap:3vw;padding-block:var(--top);overflow-anchor:none;
+}
+#reader.closed{grid-template-columns:calc(2 * var(--switch) + var(--control-gap) - 8px) minmax(0,1fr);gap:clamp(10px,1.3vw,36px)}
+.rail{position:sticky;top:var(--top);min-width:0}
+#bar{display:flex;align-items:center;gap:var(--control-gap);margin-left:-8px}
+#bar :is(a,button){display:grid;place-items:center;flex:none;width:var(--switch);height:var(--switch);color:#e4e4e1}
+#bar svg{width:22px;height:22px}
+#bar :is(a,button):hover{color:white;background:#ffffff0d}
+#side{display:flex;flex-direction:column;max-height:calc(100dvh - 2 * var(--top) - var(--switch))}
+.rail .title{display:block;font:clamp(38px,3.5vw,80px)/1.1 var(--serif);letter-spacing:-.06em;margin:clamp(27px,5vh,68px) 0;white-space:nowrap}
+#side nav{overflow:auto;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
+#side nav a{letter-spacing:.056em;color:#a9abaf}
+#side nav>a{display:flex;align-items:center;gap:.9em;padding:12px 0;font-size:clamp(16px,1.21vw,24px)}
+#side nav>a[aria-current],#side nav a:hover,#side .sub a.on{color:white}
+#side nav>a[aria-current]:after{content:"";height:1px;width:min(1.6vw,34px);background:currentColor}
+.sub{border-left:1px solid #3a3d42;margin:4px 0 17px 3px}
+.sub a{display:block;position:relative;padding:7px 0 7px 18px;font-size:clamp(13px,1vw,18px);text-wrap:pretty}
+.sub .on:before{content:"";position:absolute;top:5px;bottom:5px;left:-1px;width:2px;background:#e3e4e4}
+#side nav a:focus-visible{outline-offset:-2px}
+article{min-width:0}
+figure{scroll-margin-top:var(--top)}
+figure+figure{margin-top:clamp(24px,3.2vw,68px)}
+/* 角色卷的图注紧随图片，同一小项内的续图与下一小项使用不同间距。 */
+figure+.portrait-part{margin-top:clamp(48px,5vw,96px)}
+figure+.portrait-part.topic-start{margin-top:clamp(72px,8vw,152px)}
+.portrait-part figcaption{padding-top:clamp(12px,1.1vw,22px);max-width:none}
+.portrait-part p{max-width:59em;text-wrap:pretty;margin-top:0}
+.portrait-part>h2{margin-bottom:clamp(12px,1.1vw,22px)}
+.portrait-part p+p{margin-top:clamp(12px,1vw,18px)}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#08090a}
+figcaption{padding-top:clamp(12px,1.3vw,28px);max-width:46em}
+figcaption h2,.portrait-part>h2{font-size:clamp(18px,1.55vw,33px);letter-spacing:.035em;font-weight:400}
+p{color:#b5b7b9;font-size:clamp(14px,1.07vw,19px);margin:6px 0 0;line-height:1.9}
+@media(max-width:1000px){
+ #reader{width:94%;--rail:clamp(162px,30.5vw,236px);--switch:36px;--top:20px;gap:2.8vw}
+ .rail .title{font-size:clamp(31px,4.7vw,38px);margin:4.6vh 0}
+ #bar svg{width:20px;height:20px}
+ #side nav>a{font-size:16px;padding:10px 0}
+ #side nav>a[aria-current]:after{width:22px}
+ .sub{margin-bottom:10px}
+ .sub a{padding:7px 0 7px 14px;font-size:14px}
+ h1{font-size:min(9.8vw,15svh)}
+ .head{padding-top:20px}
+ .opening{padding-bottom:22px}
+ .footing{margin-top:14px}
+}
+@media(max-width:680px){
+ .cover{height:min(56.25vw,52svh)}
+:root{--edge:5vw;--gutter:10px}
+ .signature{font-size:12px;gap:7px;letter-spacing:.07em}
+ .signature svg{width:23px;height:23px}
+ .head{padding-top:2.5vw}
+ .opening{padding-bottom:2.5vw}
+ h1{font-size:11vw}
+ .footing{margin-top:.8vw;font-size:12px}
+ .footing a{gap:8px;padding:2px 0}.footing a svg{height:18px;width:11px}
+ .footing button{font-size:16px;padding-block:5px}
+ .walltop{padding:clamp(10px,2.4dvh,22px) 0 clamp(8px,1.8dvh,16px)}
+ h2{font-size:21px}
+ .tile .shade,.tile[href="#03"] .shade{font-size:clamp(13px,3.85vw,21px);letter-spacing:.015em;gap:3px;--indent:clamp(8px,2.6vw,18px);--bottom:clamp(10px,3vw,18px)}
+ .tile[href="#01"] .shade{font-size:clamp(19px,5.1vw,26px);--indent:clamp(14px,3.8vw,22px);--bottom:clamp(13px,3.5vw,22px)}
+ .tile[href="#02"] .shade{font-size:clamp(17px,4.6vw,24px)}
+ #reader{--top:12px;--rail:clamp(112px,30vw,182px);--switch:36px;--control-gap:4px;width:95%;gap:2.6vw}
+ #reader.closed{grid-template-columns:var(--switch) minmax(0,1fr);gap:6px}
+ #bar{margin-left:-4px}
+ .closed #bar{flex-direction:column;align-items:flex-start}
+ .rail .title{font-size:clamp(27px,7.4vw,34px);margin:24px 0}
+ #side nav>a{font-size:13px;padding:10px 0;letter-spacing:.01em;gap:6px}
+ #side nav>a[aria-current]:after{width:11px}
+ .sub a{padding:7px 0 7px 9px;font-size:12px;letter-spacing:0}
+ .sub{margin-bottom:5px}
+ figcaption{padding-top:10px}
+ figcaption h2,.portrait-part>h2{font-size:16px}
+ p{font-size:13px;line-height:1.75}
+}
+@media(max-aspect-ratio:4/5),(max-width:550px) and (orientation:portrait){
+ #tiles{grid-template-columns:52fr 48fr;grid-template-rows:56fr 46fr 39fr 32fr;grid-template-areas:"portrait portrait" "scene scene" "fx tools" "fx ai";gap:clamp(7px,1.9vw,12px)}
+}
+@media(min-width:551px) and (max-width:800px) and (min-aspect-ratio:4/5){
+ .tile .shade,.tile[href="#03"] .shade{font-size:clamp(13px,2.05vw,16px);--indent:1.6vw;--bottom:1.6vw;gap:5px}
+ .tile[href="#01"] .shade{font-size:clamp(18px,3.15vw,24px);--indent:2.1vw;--bottom:2vw}
+ .tile[href="#02"] .shade{font-size:clamp(16px,2.55vw,20px)}
+}
+@media(min-aspect-ratio:2/1){
+ .tile .shade,.tile[href="#03"] .shade{font-size:clamp(13px,2.8dvh,30px);--indent:2.5dvh;--bottom:2.25dvh;gap:8px}
+ .tile[href="#01"] .shade{font-size:clamp(18px,4.2dvh,45px);--indent:3.4dvh;--bottom:3dvh}
+ .tile[href="#02"] .shade{font-size:clamp(16px,3.45dvh,37px)}
+}
+@media(max-width:550px) and (min-aspect-ratio:4/5){
+ #tiles{grid-template-columns:54fr 46fr;grid-template-rows:40fr 32fr 4fr 24fr;grid-template-areas:"portrait scene" "portrait fx" "tools fx" "tools ai"}
+ .tile .shade,.tile[href="#03"] .shade{font-size:clamp(12px,2.9vw,15px);--indent:2vw;--bottom:2vw}
+}
+@media(max-height:520px){
+ .walltop{padding:9px 0}
+ #works{padding-block:18px 27px}
+ .cover{min-height:150px}
+ .head{padding-top:8px}
+ .opening{padding-bottom:10px}
+ h1{font-size:min(11vw,14svh)}
+ .footing{margin-top:8px}
+ .footing a svg{height:19px}
+ .footing button{padding-block:2px;font-size:19px}
+ .rail .title{margin:10px 0;font-size:27px}
+ #side nav>a{padding:7px 0}
+ .sub a{padding-block:5px}
+}
+@media(max-width:375px){
+ .signature{letter-spacing:0}.signature svg{width:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 第 06 卷的两张流程图支持原位放大，目录仍只定位两个正文小项。 */
+.ai-work figcaption{max-width:60em}
+.ai-work figcaption p+p{margin-top:.65em}
+.ai-work .credit{font-size:clamp(12px,.92vw,16px);color:#9da2a8}
+.ai-work .inspect{display:block;width:100%;cursor:zoom-in}
+.ai-work .diagram-title{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.ai-work .enlarge{font-size:clamp(12px,1vw,16px);color:#bbc4ca;padding:4px 0 4px 6px;display:flex;align-items:center;gap:.5em}
+.ai-work .enlarge:hover{color:#fff}
+#ai-detail{border:0;margin:0;padding:0;width:100%;max-width:none;height:100dvh;max-height:none;background:#0c1118;color:var(--text);overflow:hidden}
+#ai-detail[open]{display:flex;flex-direction:column}
+#ai-detail .controls{display:flex;align-items:center;gap:18px;padding:6px 18px;font-size:14px;background:var(--base)}
+#ai-detail .controls span{margin-right:auto}
+#ai-detail button{padding:8px 4px}
+#ai-detail .sheet{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex}
+#ai-detail img{margin:auto;flex:none;width:min(100%,calc((100dvh - 52px)*16/9));object-fit:contain;height:auto}
+#ai-detail .reading img{width:clamp(980px,230vw,1360px);max-width:none}
+#ai-detail .actual img{width:1920px;max-width:none}
+/* 环境交互只在相关图版下展示实现片段。 */
+.interaction-part pre{font:clamp(13px,1.07vw,19px)/1.66 Consolas,"Microsoft YaHei",monospace;padding:1.15em 1.4em;color:#dce7ed;background:#181e25;border-left:2px solid #739eaa;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:1.15em 0 0}
+.interaction-part pre b{color:#96dad5;font-weight:400}
+.interaction-part pre i{color:#9fadb8;font-style:normal}
+.interaction-credits{border-top:1px solid #384149;margin-top:clamp(48px,5vw,90px);padding:22px 0 3vw}
+.interaction-credits p{font-size:clamp(12px,.9vw,16px);line-height:1.8;color:#a3aab1}
+@media(max-width:680px){.interaction-part pre{font-size:12px;padding:1em}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="go" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M22 12H2m9 9-9-9 9-9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+ <symbol id="emblem" viewBox="0 0 42 42"><path fill="currentColor" d="M21 0C19 17 18 19 3 21c15 2 16 4 18 21 2-17 3-19 18-21C24 19 23 17 21 0Z"/><ellipse fill="none" stroke="currentColor" cx="21" cy="21" rx="7" ry="22" transform="rotate(47 21 21)"/></symbol>
+</svg>
+<main id="home">
+ <header class="cover">
+  <div id="keyArt"><img src="aurora.webp" width="1920" height="1080" fetchpriority="high" alt="黑海岸的极光与星空"></div>
+  <div class="head wrap">
+   <span class="signature"><svg aria-hidden="true"><use href="#emblem"/></svg>技术美术作品集</span>
+  </div>
+  <div class="opening wrap">
+   <h1>Peky</h1>
+   <div class="footing"><a href="#wall"><svg aria-hidden="true" viewBox="0 0 18 36"><path d="M9 0v35M1 26l8 9 8-9" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>作品</a>
+   <button id="zoom" aria-haspopup="dialog" aria-label="查看主图"><svg aria-hidden="true"><use href="#go"/></svg></button></div>
+  </div>
+ </header>
+ <section id="works" class="wrap" aria-labelledby="wallTitle">
+  <div class="walltop">
+   <h2 id="wallTitle" tabindex="-1">作品索引</h2>
+  </div>
+  <div id="tiles"></div>
+ </section>
+</main>
+<main id="reader" hidden class="wrap">
+ <aside class="rail" aria-label="作品目录">
+  <div id="bar">
+   <a class="return" href="#wall" aria-label="返回作品墙"><svg aria-hidden="true"><use href="#back"/></svg></a>
+   <button id="toggle" type="button" aria-controls="side" aria-expanded="true" aria-keyshortcuts="=" aria-label="收起目录" title="收起目录">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5.5h20M2 12h20M2 18.5h20" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+   </button>
+  </div>
+  <div id="side">
+   <a class="title" href="#home">Peky</a>
+   <nav aria-label="切换长卷" id="outline"></nav>
+  </div>
+ </aside>
+ <article tabindex="-1"></article>
+</main>
+<dialog id="viewer" aria-label="首页封面">
+ <img src="aurora.webp" width="1920" height="1080" alt="黑海岸的极光与星空">
+ <form method="dialog"><button aria-label="关闭原图">×</button></form>
+</dialog>
+<dialog id="ai-detail" aria-labelledby="ai-detail-name">
+ <div class="controls"><span id="ai-detail-name"></span><button type="button" class="scale">原始尺寸</button><button type="button" class="dismiss" aria-label="关闭流程图">关闭 ×</button></div>
+ <div class="sheet" tabindex="0" aria-label="流程图，可滚动查看原图"><img alt="" width="1920" height="1080"></div>
+</dialog>
+<script is:inline>
+const catalog=[
+['角色渲染',[
+ ['main','',''],
+ ["face","面部渲染",["将主光方向转换到头部局部空间后，左右阈值场控制脸颊的明暗范围，减少鼻梁和嘴角附近零碎的几何阴影。"]],
+ ["fringe","",["面部 SDF 控制鼻梁和脸颊的明暗形状。额发投影补充发束下方的遮挡，眼部高光保留在独立的着色层中。","额发投影根据头发与脸部的深度关系移动。区域遮罩限制投影范围，让发影集中在额头和眉眼附近。"]],
+ ["eyes","眼睛渲染",["虹膜上部压暗，下部保留较亮的紫色和青色纹理。眼睑下方的阴影衬托出眼神光。","虹膜底图随观察方向产生偏移，偏移量在外圈逐渐减小。眼神光独立定位，保持在眼睛表面。"]],
+ ["hair","头发渲染",["双色染发保留了底图中的发束纹理。暗部加入冷色，再通过遮罩调整各束头发的阴影深浅。","主次两道高光分别控制亮带的位置、宽度和颜色。条纹贴图切分主高光，让亮带沿不同发束展开。"]],
+ ["gear","皮肤与服饰",["肩部皮肤保留柔和的明暗过渡，织物的亮部沿褶皱展开，金属扣件则形成更集中的反射。","布纹法线改变细小高光的起伏。物性遮罩区分五金、织物与涂层，保留同一件服饰上的材质差异。"]],
+ ["fiber","",["按织纹方向调整高光的长宽比例，让亮带沿布料展开。局部遮罩将绑带、扣件和鞋面排除在外。"]],
+ ["shadow","角色光照与阴影",["建筑投影决定角色整体的受光范围。衣领、发束和肩部之间的局部遮挡进一步交代各部分的前后关系。","背光处保留周围环境的反射色，使白发和深色衣物在阴影中仍能分辨层次。"]],
+ ["edge","描边与边缘光",["着色器比较相邻像素的深度，在可见表面的内侧压暗轮廓。线条保留原有的材质颜色和受光变化。","发束边缘随观察角度产生提亮，与内侧描边共同保留细小发梢的形状。"]],
+ ["pipeline","角色渲染管线",["角色复用场景的主光阴影，同时保留逐角色投影和屏幕接触遮挡。面部、头发和服饰分别控制局部阴影的接收方式。"]],
+ ["renderdoc","",["CharacterForward 在场景延迟直接光之后，按角色各部位重新计算主光。角色保留已有的间接光，并继续参与环境反射和后处理。"]]]],
+['环境渲染',[
+ ['main','黑海岸 · 场景搭建',[
+  '主桥由 8 段相同的网格拼接而成。相邻桥段的水平间距为 4 米，高差为 30 厘米，纵坡为 7.5%。搭建过程按现有场景分层复原，固定机位对比几何、材质、天空和照明。']],
+ ['pbr','硬表面 PBR 流程',[
+  '主桥的 6 个材质槽共用父材质 M_BS_Surface。烤漆和合金直接使用实例参数，桥面铺装通过静态开关 UseSurfaceMaps 启用贴图。',
+  '基础色贴图按 sRGB 解码，法线和 ORM 贴图按线性数据读取。ORM 的三个通道依次存储环境遮蔽、粗糙度和金属度。Substrate 根据基础色、金属度和镜面反射参数计算漫反射颜色与法向入射反射率。'],
+  '主桥构件在同一机位下的受光结果、基础色、世界空间法线、环境遮蔽、粗糙度和金属度'],
+ ['materials','硬表面材质球',[
+  '上排依次为翡翠珐琅、海蓝烤漆和墨蓝烤漆，金属度均为 0。下排依次为香槟铜、珍珠合金和雾面钛，金属度均为 1。',
+  '六个样球共用同一套灯光和曝光设置。粗糙度从左向右递增，上排为 0.350、0.385、0.435，下排为 0.335、0.390、0.440。'],
+  '两排硬表面材质球，上排为珐琅和烤漆，下排为铜、合金和钛'],
+ ['bridge','动态光照',[
+  'DynamicWeather 根据场景时间、轨道倾角和方位角计算太阳与月亮的方向。太阳高度角控制日光照度和色温，云量与降水强度进一步影响直射光照度。']],
+ ['weather','动态天气与地表材质',[
+  '场景时间固定为 14:36。天气预设控制云量、降水和能见度，桥面材质通过 MF_WeatherSurface 叠加湿润、积水、积雪和积沙。',
+  '地表积累使用手动预览。初雪和厚雪的覆盖率分别设为 38% 和 100%，对应的雪深参数为 1.8 厘米和 9 厘米。']],
+ ['optics','水体反射与折射',[
+  '波纹改变局部法线，使月光只在满足镜面反射条件的区域形成高光。对于小于一个像素的波纹，着色器将斜率方差计入粗糙度，减少高光闪烁。',
+  '折射对照固定机位和波形，仅将折射强度从 0 切换到 1。单层水材质按折射率 1.333 计算折射方向，结合水下光程求出屏幕采样偏移。目标位置被岸石遮挡时，着色器根据深度差缩小偏移，避免采到水面以上的岩石。']]]],
+['环境交互与特效',[
+ ['main','',[
+  ["main","李织烟走过黑海岸的草地、浅滩与雪坡",["李织烟沿黑海岸走入浅水。她停下后，波纹仍向远处扩散。换到雪天，镜头留在她走过的岸坡上。"]]]],
+ ['grass','交互草地',[
+  ["grass","固定机位下，草丛在身体经过前、经过时和离开后的形态",["身体经过时，前方的草顺着行进方向倒伏，两侧的草向外分开。人物走远后，叶尖重新随风摆动。"]],
+  ["grass-over","俯拍叠加实测身体与双踝轨迹，青线连续，黄线交替前进",["两只脚交替向前，身体却一直在移动。草地沿身体胶囊扫过的范围判断接触，两步之间也能连续分草。图中青线取自角色位置，黄线取自左右踝骨。","同一株草的顶点都从未变形的根部计算接触。材质按高度分配弯曲角度，锁住根部，再把叶片和法线绕同一根轴旋转。"]],
+  ["grass-field","俯视草根相对胶囊路径的偏转方向和单段轨迹的恢复曲线",["CPU 最多保留六段胶囊扫过的路径。两次运动方向的点积小于 0.72 时，新起一段，避免转弯时把内侧没碰到的草也压倒。","黑海岸这组草的接触边缘向外过渡 27 厘米。旧轨迹各自在 0.55 秒内衰减，重叠位置优先采用最近一段的方向，避免反复经过时越压越低。"],"<i>// 草叶弯曲伪代码，g 为草根到扫掠轴的偏移</i>\npush = 0, contact = 0\nfor segment in newestToOldest:\n    g = gapToSweep(root, segment)\n    w = segment.weight * (1 - smoothstep(radius, radius + edge, length(g)))\n    direction = safeUnit(g.xy + 0.22 * radius * travel, travel)\n    <b>push += direction * w * (1 - contact)</b>\n    contact = max(contact, w)\ntilt = lerp(windBend, bendAlong(push), contact)"]]],
+ ['water','涉水交互',[
+  ["water","同一侧拍机位记录鞋底入水、薄膜展开和后脚抬起",["鞋底下压，鞋侧的水被推起，形成一层薄膜。后脚抬起后，脚下的水面开始回填。三张图取自同一次步行。"]],
+  ["water-model","脚底浸深采样及波纹与水花的两条输出路径",["鞋跟和前掌之间再插一个采样点。GPU 对照当地水面和上一版波高计算三点浸深，取最深值判断整只脚是否入水。用不同的入水和离水阈值，可以减少鞋底擦过波峰时反复触发水花。","水花与波纹共用接触位置、速度和浸深。Niagara 用这份事件生成鞋侧薄膜和细滴。离水时只从最后一次湿接触带出少量水滴，干岸上不再生成水花。"],"<i>// 涉水判定伪代码，长度单位为米</i>\nd = max(heelDepth, midDepth, toeDepth)\n<b>wet = validWater &amp;&amp; d &gt; (wasWet ? -0.008 : 0.003)</b>\nspeed = max(length(heelDelta), length(toeDelta)) / dt\nstrength = smoothstep(0.045, 0.24, speed) * intensity(drag, compression, spin)\nif continuous &amp;&amp; (wet || wasWet) &amp;&amp; strength &gt; 0.001:\n    kind = wasWet ? (wet ? Stroke : Exit) : Enter\n    emit(kind, position, relativeVelocity, strength)"],
+  ["ripples","停步和离开水线时，脚边与远处水波的变化",["两脚静止后，水面自身的起伏不会持续触发排水。已经写进波场的扰动仍然向外传播，直到逐渐衰减。","回到岸边时，最后一次湿接触仍能带出水滴。鞋底越过水线后，干地不再接收排水冲量。"]],
+  ["wave","无新增输入时，四邻域通量求解的波高变化",["脚下 10.24 米见方的水面分成 512 × 512 格，每格 2 厘米。波场每秒更新 60 次，相邻格子交换方向相反的通量。干岸切断交换，窗口边缘额外衰减，减轻边界反射。","这组数值实验使用 58 × 58 格的小网格，用一次高度差代替鞋底输入。波速为 0.7 米每秒，每次更新传播约 0.58 格，低于代码采用的 0.69 格上限。超过上限时，求解器把一次更新拆成多个子步，分摊同一份冲量。"],"<i>// 单个子步的更新伪代码，省略边界衰减</i>\nflux(i, j) = min(wetWeight[i], wetWeight[j]) * (dt * c² * (h[j] - h[i]) + push(i, j) / steps)\nnet = sum(flux(center, neighbor) for neighbor in fourNeighbors)\nv = (v + net / (dx * dx)) * exp(-damping * dt)\n<b>h = h + v * dt</b>"]]],
+ ['snow','交互雪地',[
+  ["snow","李织烟离开后，雪坡上的左右脚印",["行走时，承重会从鞋跟移向前掌。只要仍是同一次落地，鞋底的后续移动就不会把脚印拖长。"]],
+  ["snow-form","沿轨迹连续写入和按落地编号写入的原理对照",["早期的压痕会沿鞋底轨迹连成一条。调整后，雪面上较重的深浅斑块又会盖过脚印。最终保留柔和的底色，用压痕的边缘和明暗表现深度。上图按写入原理绘制。","当前实现只在新落地、脚部承重且鞋跟与前掌都命中有效支撑面时写入。足印中心取两点的中点，方向沿鞋轴。固定长宽比后，脚跟抬高也不会改变印痕的长度。"],"<i>// 压雪伪代码，长度单位为米。已通过接收面、坡度和跟踪连续性检查</i>\nnewLanding = hasPrevious &amp;&amp; sameGeneration &amp;&amp; id != 0 &amp;&amp; id != previousId\nif supported &amp;&amp; pointMask == 3 &amp;&amp; newLanding:\n    center = (heel + toe) * 0.5\n    radius = clamp(footWidth * 0.7, 0.056, 0.068)\n    mark, lip = footprintMask(center, normalize(toe - heel), radius)\n    <b>press = min(0.04, 0.55 * effectiveSnowDepth) * mark</b>\n    rim = min(0.003, 0.06 * effectiveSnowDepth) * lip"],
+  ["covering","同一位置的脚印在继续降雪时逐渐变浅",["三张实拍对准同一枚脚印，时间按游戏时钟标注。角色离开后，世界时间加速至 8 倍，记录新雪慢慢盖住旧印的过程。","压痕固定在落脚的世界坐标上。每块雪面分别记录累计降雪和融雪量，只用上次处理后的增量减小凹陷和边缘高度。重复踩中同一处时，保留较深的压痕，避免越踩越深。"],"<i>// 覆雪伪代码，降水量以毫米计，高度以米计</i>\nloss = (deltaFall + deltaMelt) * retention * 0.01\nif loss &gt;= 0.0001:\n    h = min(snowDepth, max(0, abs(oldHeight) - loss))\n    <b>height = sign(oldHeight) * h</b>\n    compaction *= saturate(h / max(abs(oldHeight), 1e-6))"],
+  ["snow-grid","8 × 8 雪面分块随角色平移，旧印在重叠区域保留",["雪面和水面覆盖的近场宽度相同。雪面要表现鞋底轮廓，采样间距缩到 5 毫米。窗口按整块移动，重叠范围的脚印仍对应原来的世界坐标。","带压痕的分块离开窗口后会暂存在 GPU 上。角色在有效期内折返时，先恢复旧块，再补算离开期间的降雪和融雪。缓存最长保留 60 秒，距离超过 100 米也会丢弃。"]]]],
+ ['system','环境模拟系统',[
+  ["pose","右脚踝骨与前掌骨的世界高度实测曲线，按同段画面取样",["角色骨骼完成求值后，系统把鞋跟和前掌的局部标记变换到世界坐标。曲线来自本次实拍的右脚骨骼，记录的是骨骼高度，实际判水还要计入鞋底偏移和当地水面高度。"]],
+  ["routes","最终姿态、接触分发与三条环境响应路径",["同一帧内，骨骼再次求值时可以刷新姿态样本。世界在角色更新结束后统一解析接触，草地读取身体胶囊，雪地读取落地编号和支撑面，水面读取连续的鞋底轨迹。","鞋底移动到下一个位置时，水面需要知道途中排开了多少水，雪地则要等到下一次落脚。跟踪中断时会重建采样起点，以免跨过两处落点画出一条长痕。"],"<i>// 世界更新顺序，按当前工程简化</i>\nonBonesFinalized:  raw = capturePose()\nonWorldPostActorTick:\n    if alreadySubmitted(frame): return\n    sample = resolve(raw, contactTime)\n    updateGrass(sample.capsule)\n    prepareSnow(sample.feet, support, snowfall)\n    prepareWater(selectSurface(sample.feet), dt)\n    <b>submit(scene, epoch, batch, pendingWork)</b>"],
+  ["dispatch","世界更新、渲染图提交和雪地异步回传的时间关系",["渲染端按场景缓存任务，剔除重复或过期的批次。水面按固定时间步插值脚底位置。GPU 把接触事件按顺序写入可容纳 64 条记录的环形缓冲区。波场和水花各自记录读取进度，两者可以按各自的节奏消费同一批事件。","雪面把压痕保留在 GPU 上。角色只需要两只脚下的支撑结果，所以每次只查询两脚的鞋跟和前掌，异步取回四组高度与法线。"]]]]]],
+['美术工具与程序化',[
+ ['main','美术工具与程序化',[]],
+ ['model','程序化建模',[
+  ['flight','Houdini 中两组不同级数的桥梯与参数','桥梯从 7 级增加到 15 级，踏步按相同的进深向前排布，两侧栏板随梯段一起延长。']]],
+ ['building','建筑装配',[
+  ['house','Blender 中花房的线框和材质','花房的立柱、玻璃幕墙和穹顶沿同一圈柱网装配。穹顶的金属肋条顺着立柱向上收拢，围出中央天窗。'],
+  ['portal','花房入口的拱门、金属压条和花饰','门楣和穹顶共用放射状的分格。深蓝色门框压低入口的明度，让细窄的金边从玻璃背后透出的亮色中显出来。','场景参考《鸣潮》黑海岸。Model 负责建筑与场景制作，水仙花浮雕使用了 Tripo 生成的模型。我负责渲染与工程接入。']]],
+ ['texture','程序化纹理',[
+  ['volume','Substance 3D Designer 中的基础噪声、侵蚀噪声和云密度切片','在 Substance 3D Designer 中用项目贴图复现天空纹理的处理流程。两张 16 × 8 图集各取同一深度的切片，大块噪声确定云团轮廓，细噪声在边缘削出缺口。'],
+  ['tower','云塔的透光通道、透明度和暮色渐变','云塔贴图的 RGB 通道分别记录三个方向的透光量。混合通道后用透明度保留云缘的细节，再把亮部映成暖橙色，暗部压到蓝紫色。'],
+  ['aurora','极光的光丝、扰动贴图和色带合成','光丝决定光幕的疏密，流向贴图让相邻光丝向不同方向偏折。沿高度叠加色带后，底边呈青绿色，向上逐渐过渡到蓝紫色。']]],
+ ['sky','三维天空盒',[
+  ['shells','Blender 中天空盒的内侧曲面和完整外形','六层曲面围绕同一中心展开。云层沿地平线分布，两道极光环绕在外侧。左图剔除背面，右图显示完整曲面，颜色用于区分网格。']]],
+ ['pcg','PCG 场景生成',[
+  ['meadow','Houdini 中岸草的分布权重与散点','Houdini 先把适合长草的区域写成密度属性，再按权重散点。经过间距和地形筛选，岸草分支向 UE 交付了 2,127 个候选点。'],
+  ['pcg','UE 中岸草分支的点位、密度、变换和网格设置','UE PCG 将密度下限设为 0.277，朝向在 ±35° 内变化，缩放范围为 0.75 至 1.25。两种岸草按权重混排，最终生成 1,487 株。'],
+  ['shore','黑海岸同一机位的裸岩、碎石、岸草和花灌木','黑海岸的六条 PCG 分支共生成 3,071 个实例。分层演示依次显示碎石、岸草和花灌木，裸岩间仍留有连续的空地。']]],
+ ['layout','程序化白模',[
+  ['layout','云津关卡白模和教学布局的俯视对照','云津的两版白模由布局脚本生成。七块承重面的位置保持不变，增设的立柱、边界和掩体改变了两条路线上的视线和通行宽度。']]],
+ ['weather','自定义编辑器工具',[
+  ['weather','UE 天气预览面板与清晨同一机位的雾天和晴天','在 UE 的天气组件详情面板中加入预设按钮和时间滑杆。固定在清晨 7 时 9 分切换雾天和晴天，能直接比较远岸的清晰度和玻璃上的反光。'],
+  ['time','花房在 13 时和 18 时 30 分的光照对照','保持晴天预设，将时间从 13 时调到 18 时 30 分。花房的投影从台阶上退去，极光出现在穹顶上方。']]]]],
+['AI 协作',[
+ ['main','AI 协作',['基于 MCP 和 Python 脚本，将 Blender、Unreal Editor 和 RenderDoc 接入 AI 工作流，支持资产制作、工程接入与渲染调试。']],
+ ['scene','资产制作',['参考图、空间约束和资产规范共同确定制作要求。AI 通过 Blender Python 生成构件，分别交付模型和摆放数据，再通过 Unreal MCP 调用编辑器完成资产导入和场景装配。','脚本负责检查几何结构、贴图引用和实例变换。造型、比例与空间关系由人工验收，修改意见作为下一轮制作的输入。']],
+ ['renderdoc','代码编写',['以角色接触阴影调试为例，AI 根据工程源码确定渲染事件和纹理用途，编写 Python 脚本调用 RenderDoc，自动定位计算事件并读取着色器绑定的资源。','脚本按接收遮罩和纹理通道统计像素差异。两份抓帧中，223,374 个接收像素的记录完全一致，1,196 个差异像素均位于接收区外。验证结论仅适用于本次对照的接触阴影输出。']]]]
+];
+const $=s=>document.querySelector(s);
+const home=$('#home'),reader=$('#reader'),article=$('article'),side=$('#side'),nav=$('#outline'),button=$('#toggle'),viewer=$('#viewer');
+// 各卷沿用发布时的链接和资源目录。
+const chapterIds=['01','02','03','05','06'];
+const code=i=>chapterIds[i];
+const asset=(id,key,ext)=>id+'/'+id+'-'+key+'.'+ext;
+$('#tiles').innerHTML=catalog.map(([name],i)=>{
+ const id=code(i);
+ const src=asset(id,id==='06'?'desk':id==='02'?'sunset':'cover','webp');
+ return '<a class="tile" href="#'+id+'"><img width="1920" height="1080" alt="" src="'+src+'"><span class="shade">'+name+'<svg aria-hidden="true"><use href="#go"/></svg></span></a>';
+}).join('');
+$('#zoom').onclick=()=>viewer.showModal();
+viewer.onclick=e=>{if(e.target.tagName==='IMG')viewer.close()};
+let current=-1,figs=[],items=[],saved=null;
+const inset=()=>parseFloat(getComputedStyle(reader).paddingTop);
+let wallAligned=false;
+function sync(){
+ if(reader.hidden){
+  wallAligned=Math.abs($('#works').getBoundingClientRect().top)<=1;
+  return;
+ }
+ let index=0;
+ const line=Math.min(innerHeight*.35,article.clientWidth*.36+inset());
+ figs.forEach((fig,i)=>{if(fig.getBoundingClientRect().top<=line)index=i});
+ if(((current!==0&&current!==5&&code(current)!=='02')||!article.style.minHeight)&&scrollY>1 && innerHeight+scrollY>=document.documentElement.scrollHeight-2)index=figs.length-1;
+ items.forEach(el=>el.classList.toggle('on',el===items[index]));
+}
+// 短视频在窄屏上也能对齐卷首，最后一节只补齐定位所需的空白。
+function scrollRoll(y){
+ const needed=Math.ceil(y+innerHeight-article.getBoundingClientRect().top-scrollY-inset());
+ article.style.minHeight=needed>article.offsetHeight?needed+'px':'';
+ scrollTo(0,y);
+ sync();
+}
+function sidebar(open,preserve=true){
+ if(side.hidden===!open)return;
+ const line=inset()+1;
+ const node=preserve&&scrollY>1&&figs.find(fig=>fig.getBoundingClientRect().bottom>line);
+ const rect=node&&node.getBoundingClientRect();
+ const offset=rect&&Math.max(0,line-rect.top);
+ const oldHeight=node&&node.querySelector('video,img').offsetHeight;
+ if(!open&&side.contains(document.activeElement))button.focus({preventScroll:true});
+ side.hidden=!open;
+ reader.classList.toggle('closed',!open);
+ button.setAttribute('aria-expanded',String(open));
+ button.title=open?'收起目录':'展开目录';
+ button.setAttribute('aria-label',button.title);
+ if(node){
+  // 以视口上沿正在阅读的画面为基准，切换列宽时保留视频节点和时间。
+  article.style.minHeight='';
+  const height=node.querySelector('video,img').offsetHeight;
+  const inside=offset<=oldHeight?offset*height/oldHeight:height+offset-oldHeight;
+  scrollRoll(scrollY+node.getBoundingClientRect().top-rect.top+inside-offset);
+ }else if(preserve)sync();
+}
+button.onclick=()=>sidebar(side.hidden);
+// 本卷同一小项可以连续显示两张图，目录只关联首张。
+// 目录以小项为单位，正文保留各图版，连续图版共用同一目录定位。
+function interactionSection([key,title,panels]){
+ return panels.map(([name,desc,lines,sample],j)=>{
+  const heading=j===0&&title?'<h2>'+title+'</h2>':'';
+  const media=name==='main'
+   ? '<video width="1920" height="1080" controls muted playsinline preload="metadata" aria-label="'+desc+'" poster="'+asset('03','cover','webp')+'" src="'+asset('03','main','mp4')+'"></video>'
+   : '<img width="1920" height="1080" decoding="async" loading="lazy" alt="'+desc+'" src="'+asset('03',name,'webp')+'">';
+  const example=sample?'<pre><code>'+sample+'</code></pre>':'';
+  const credits=name==='dispatch'?'<div class="interaction-credits"><p>黑海岸复刻练习取材于《鸣潮》。Model 负责建筑与场景制作。个人工作包括环境交互的渲染与工程接入。水花使用项目现有的 FX 资产 NS_WaterInteraction。</p><p>李织烟出自《明日方舟：终末地》，展示模型由茶叶味香皂制作。动作使用项目接入的 Game Animation Sample 资源。引擎使用 Unreal Engine Water 与 Niagara。</p><p>画面为独立游戏实例实拍，晴天与降雪分开录制。图解与伪代码依据当前实现简化绘制。</p></div>':'';
+  return '<figure class="portrait-part interaction-part'+(heading?' topic-start':'')+'" id="part-'+(j?name:key)+'">'+heading+media+'<figcaption>'+lines.map(line=>'<p>'+line+'</p>').join('')+example+credits+'</figcaption></figure>';
+ }).join('');
+}
+function environmentFigure([key,title,lines,alt],j){
+ const media=alt
+  ? '<img width="3840" height="2160" decoding="async" loading="lazy" alt="'+alt+'" src="'+asset('02',key,'webp')+'">'
+  : '<video width="1920" height="1080" controls muted playsinline preload="none" aria-label="'+title+'" poster="'+asset('02',j?key:'cover','webp')+'" src="'+asset('02',key,'mp4')+'"></video>';
+ return '<figure id="part-'+key+'">'+media+'<figcaption><h2>'+title+'</h2>'+lines.map(line=>'<p>'+line+'</p>').join('')+'</figcaption></figure>';
+}
+function portraitFigure([key,title,lines],j){
+ const media=j
+   ? '<img width="1920" height="1080" decoding="async" loading="lazy" alt="'+(title||({fringe:'额发投影与面部分层',fiber:'织物各向异性与掠射反射',renderdoc:'RenderDoc 中的 CharacterForward 绘制事件与角色着色输出'})[key])+'" src="'+asset('01',key,'webp')+'">'
+   : '<video width="1920" height="1080" controls muted playsinline preload="none" aria-label="角色渲染" poster="'+asset('01','cover','webp')+'" src="'+asset('01','main','mp4')+'"></video>';
+ const heading=title?'<h2>'+title+'</h2>':'';
+ const caption=j?'<figcaption>'+lines.map(line=>'<p>'+line+'</p>').join('')+'</figcaption>':'';
+ return '<figure class="portrait-part'+(title?' topic-start':'')+'" id="part-'+key+'">'+heading+media+caption+'</figure>';
+}
+function toolsFigure([key,title,panels],j){
+ if(!j)return '<figure id="part-main"><video width="1920" height="1080" controls muted playsinline preload="metadata" aria-label="'+title+'" poster="'+asset('05','cover','webp')+'" src="'+asset('05','main','mp4')+'"></video></figure>';
+ const body=panels.map(([file,alt,caption,credit])=>'<figure class="portrait-part"><img width="1920" height="1080" loading="lazy" decoding="async" alt="'+alt+'" src="'+asset('05',file,'webp')+'"><figcaption><p>'+caption+'</p>'+(credit?'<p class="credit">'+credit+'</p>':'')+'</figcaption></figure>').join('');
+ return '<figure class="portrait-part topic-start" id="part-'+key+'"><h2>'+title+'</h2>'+body+'</figure>';
+}
+function workflowFigure([key,title,lines],j){
+ const still=key==='scene'?'handoff':'replay';
+ const desc=key==='scene'?'黑海岸大厅的制作与装配。由布局记录追踪模型导出、UE 实例回读与验收。':'角色接触阴影的抓帧对照。根据事件名称查找计算事件，读取输出资源并分区复核。';
+ const media=j
+   ? '<button type="button" class="inspect" aria-haspopup="dialog" aria-label="放大'+title+'流程图"><img width="1920" height="1080" decoding="async" alt="'+desc+'" src="'+asset('06',still,'webp')+'"></button>'
+   : '<video width="1920" height="1080" controls muted playsinline preload="metadata" aria-label="AI 协作，资产制作与代码编写" poster="'+asset('06','workflow','webp')+'" src="'+asset('06','workflow','mp4')+'"></video>';
+ const zoom=j?'<button type="button" class="enlarge" aria-haspopup="dialog" aria-label="放大查看'+title+'流程图">放大查看<svg aria-hidden="true"><use href="#go"/></svg></button>':'';
+ const credit=key==='scene'?'<p class="credit">场景参考《鸣潮》黑海岸。Model 负责建筑与场景制作。</p>':'';
+ return '<figure class="ai-work" id="part-'+key+'">'+media+'<figcaption><div class="diagram-title"><h2>'+title+'</h2>'+zoom+'</div>'+lines.map(line=>'<p>'+line+'</p>').join('')+credit+'</figcaption></figure>';
+}
+const aiDetail=$('#ai-detail'),aiSheet=aiDetail.querySelector('.sheet'),aiScale=aiDetail.querySelector('.scale');
+function sizeDiagram(mode){
+ aiSheet.classList.toggle('reading',mode==='reading');
+ aiSheet.classList.toggle('actual',mode==='actual');
+ const next=mode==='actual'?'fit':mode==='fit'&&innerWidth<1100?'reading':'actual';
+ aiScale.dataset.next=next;
+ aiScale.textContent={fit:'适应屏幕',reading:'放大阅读',actual:'原始尺寸'}[next];
+ aiSheet.scrollTo(0,0);
+}
+article.addEventListener('click',e=>{
+ const control=e.target.closest('.ai-work button');
+ if(!control)return;
+ const fig=control.closest('figure'),source=fig.querySelector('img'),target=aiSheet.querySelector('img');
+ target.src=source.src;
+ target.alt=source.alt;
+ $('#ai-detail-name').textContent=fig.querySelector('h2').textContent+'流程图';
+ article.querySelector('video')?.pause();
+ aiDetail.showModal();
+ sizeDiagram(innerWidth<1100?'reading':'fit');
+ aiSheet.focus({preventScroll:true});
+});
+aiScale.onclick=()=>sizeDiagram(aiScale.dataset.next);
+aiDetail.querySelector('.dismiss').onclick=()=>aiDetail.close();
+aiDetail.onkeydown=e=>e.stopPropagation();
+
+function route(){
+ if(aiDetail.open)aiDetail.close();
+ if(/^#04(?:\/|$)/.test(location.hash))history.replaceState(null,'','#wall');
+ const [id,anchor]=location.hash.slice(1).split('/'),i=chapterIds.indexOf(id);
+ if(viewer.open)viewer.close();
+ if(i<0){
+  const returning=current!==-1;
+  article.querySelectorAll('video').forEach(v=>v.pause());
+  article.replaceChildren();reader.hidden=true;home.hidden=false;
+  current=-1;figs=[];items=[];document.title='Peky · 技术美术作品集';
+  if(returning&&saved&&id!=='home'){
+   $('#works').scrollIntoView({block:'start'});
+   $('.tile[href="#'+saved.id+'"]').focus({preventScroll:true});
+  }else if(id==='wall'||id==='works'){
+   $('#works').scrollIntoView({block:'start'});
+   $('#wallTitle').focus({preventScroll:true});
+  }else scrollTo(0,0);
+  saved=null;
+  sync();
+  return;
+ }
+ if(i!==current){
+  if(current===-1){
+   if(saved?.id!==id)saved=null;
+   home.hidden=true;reader.hidden=false;sidebar(true,false);
+  }
+  current=i;
+  article.querySelectorAll('video').forEach(v=>v.pause());
+  document.title=catalog[i][0]+' · Peky';
+ nav.innerHTML=catalog.map(([name,list],n)=>'<a href="#'+code(n)+'" '+(n===i?'aria-current="page"':'')+'>'+name+'</a>'+(n===i?'<div class="sub">'+list.slice(1).filter(([,title])=>n!==0||title).map(([key,title])=>'<a href="#'+id+'/'+key+'">'+title+'</a>').join('')+'</div>':'')).join('');
+ article.innerHTML=id==='05'?catalog[i][1].map(toolsFigure).join(''):id==='02'?catalog[i][1].map(environmentFigure).join(''):id==='03'?catalog[i][1].map(interactionSection).join(''):id==='06'?catalog[i][1].map(workflowFigure).join(''):id==='01'?catalog[i][1].map(portraitFigure).join(''):catalog[i][1].map(([key,title,note],j)=>'<figure id="part-'+key+'"><video width="1920" height="1080" controls muted playsinline preload="none" aria-label="'+title+'" poster="'+asset(id,j?key:'cover','webp')+'" src="'+asset(id,key,'mp4')+'"></video><figcaption><h2>'+title+'</h2><p>'+note+'</p></figcaption></figure>').join('');
+ figs=[...article.children];items=
+  [nav.querySelector('[aria-current="page"]'),...nav.querySelectorAll('.sub a')];if(i===0)items=catalog[0][1].map(([key,title],j)=>j?nav.querySelector('.sub a[href="#01/'+(title?key:catalog[0][1][j-1][0])+'"]'):items[0]);
+  if(id==='03')items=catalog[i][1].flatMap(([, ,panels],n)=>panels.map(()=>items[n]));
+  nav.scrollTop=0;
+ }
+ article.style.minHeight='';
+ const key=id==='03'&&anchor==='ground'?'grass':i===0?({light:'face',contour:'edge',layers:'pipeline'}[anchor]||anchor):anchor;
+ const el=figs.find(e=>e.id==='part-'+key);
+ if(el)scrollRoll(scrollY+el.getBoundingClientRect().top-inset());
+ else {scrollTo(0,0);sync()}
+}
+article.addEventListener('play',e=>{
+ for(const v of article.querySelectorAll('video'))if(v!==e.target)v.pause();
+},true);
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ if(a.classList.contains('tile'))saved={id:a.hash.slice(1)};
+ if(a.hash===location.hash){e.preventDefault();route()}
+});
+addEventListener('keydown',e=>{
+ if(reader.hidden||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape')sidebar(false);
+ if(e.key==='=')sidebar(side.hidden);
+});
+history.scrollRestoration='manual';
+// 打开首页时从封面开始，站内的作品入口和返回箭头仍定位到作品墙。
+if(location.hash==='#wall'||location.hash==='#works')history.replaceState(null,'',location.href.split('#')[0]);
+addEventListener('hashchange',route);
+addEventListener('scroll',sync,{passive:true});
+addEventListener('resize',()=>{
+ if(!reader.hidden){article.style.minHeight='';sync()}
+ else if(wallAligned&&scrollY>0)$('#works').scrollIntoView({block:'start'});
+});
+route();
 </script>
+</body></html>
